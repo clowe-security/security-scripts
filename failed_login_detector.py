@@ -40,9 +40,11 @@ def detect_failed_logins(sample_logs):
             print(f"ALERT: {user} failed login {count} times")
 
     return counts
-with open('sample_logs.txt', 'r') as f:
-    lines = f.readlines()
-results = detect_failed_logins(lines)
-print (results)
+
+if __name__=="__main__":
+    with open('sample_logs.txt', 'r') as f:
+        lines = f.readlines()
+    results = detect_failed_logins(lines)
+    print (results)
 
 

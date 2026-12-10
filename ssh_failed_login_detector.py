@@ -1,30 +1,30 @@
 """
-Purpose: Flags source IPs with 3 or more failed SSH login attempts,
-a common indicator of brute-force activity — especially notable
-when multiple different usernames are targeted from the same IP,
-which suggests credential stuffing rather than one user mistyping
-a password.
+Purpose: Flags source IPs with 3 or more failed SSH login attempts, a
+common indicator of brute-force activity. Multiple usernames from the
+same IP is a stronger signal, since it suggests password spraying or
+credential stuffing rather than one user mistyping a password.
 
-Input: A log file path passed as a required command-line argument
-(e.g. `python ssh_failed_login_detector.py auth.log`). The file is
-expected to contain SSH auth log lines, each with a login status
-("Failed" or "Accepted"), a username following "for", and a source
-IP following "from".
+Input: A log file path passed as a command-line argument
+(e.g. `python3 ssh_failed_login_detector.py auth.log`). Each line is
+expected to be an sshd auth log entry containing a login status
+("Failed" or "Accepted"), a username after "for", and a source IP
+after "from".
 
-Logic: A single regex, compiled once, extracts three named groups
-per line: login status, username, and source IP. Only lines where
-the status is "Failed" are counted; "Accepted" (successful) logins
-are ignored entirely and never touch the counts dictionary. Each
-qualifying IP's count is initialized to 1 the first time it's seen 
-or incremented by 1 on every subsequent failure from that IP. and 
-a User set is created with that IP that way every user account that 
-IP tries to login to is tracked with that IP.
+Logic: One compiled regex extracts three named groups per line:
+status, username, and source IP. It handles "invalid user" lines
+(attempts against accounts that do not exist) and usernames that
+contain dots or hyphens. Only "Failed" lines are counted; "Accepted"
+lines are ignored. For each IP, the script tracks a failure count and
+the set of distinct usernames attempted.
 
-Output: Prints an ALERT line for every IP whose failure count
-reaches 3 or more and the user account(s) that IP tried to login
- under. Also returns a dictionary mapping every IP with its total 
- amount of failed logins and the user account its tried to login to 
- with including IPs that never crossed the alert threshold.
+Output: Prints an ALERT for every IP with 3 or more failures, listing
+the usernames it tried. Returns a dictionary keyed by IP with each
+IP's failure count and username set, including IPs below the alert
+threshold.
+
+Limitations: Counts failures across the whole file with no time
+window, so 3 failures spread over days alerts the same as 3 in a
+minute. IPv4 only.
 """
 import re
 import argparse

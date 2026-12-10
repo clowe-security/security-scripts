@@ -22,6 +22,13 @@ class TestSSHDetector(unittest.TestCase):
         result = ssh_failed_login_detector(logs)
         self.assertEqual(result["198.51.100.7"]["users"], {"admin"})
 
+    def test_username_with_dot_captured_fully(self):
+        logs = [
+            "Sep 4 08:16:00 server01 sshd[1031]: Failed password for john.doe from 198.51.100.8 port 50001 ssh2"
+        ]
+        result = ssh_failed_login_detector(logs)
+        self.assertEqual(result["198.51.100.8"]["users"], {"john.doe"})
+
 
 if __name__ == "__main__":
     unittest.main()

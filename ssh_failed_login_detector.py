@@ -31,7 +31,7 @@ import argparse
 
 
 def ssh_failed_login_detector(ssh_logs):
-    pattern = re.compile(r']: (?P<login>\w+).*?for (?P<user>\w+).*?from (?P<ip>\d+\.\d+\.\d+\.\d+)')
+    pattern = re.compile(r']: (?P<login>\w+).*?for (?:invalid user )?(?P<user>[\w.-]+).*?from (?P<ip>\d+\.\d+\.\d+\.\d+)')
     counts = {}
 
     for line in ssh_logs:

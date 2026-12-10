@@ -15,6 +15,13 @@ class TestSSHDetector(unittest.TestCase):
             result, {"203.0.113.42": {"count": 3, "users": {"admin", "root"}}}
         )
 
+    def test_invalid_user_lines_capture_real_username(self):
+        logs = [
+            "Sep 4 08:15:01 server01 sshd[1030]: Failed password for invalid user admin from 198.51.100.7 port 50000 ssh2"
+        ]
+        result = ssh_failed_login_detector(logs)
+        self.assertEqual(result["198.51.100.7"]["users"], {"admin"})
+
 
 if __name__ == "__main__":
     unittest.main()
